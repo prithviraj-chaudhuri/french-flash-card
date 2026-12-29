@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # Branch protection refers to these names: "lint" and "test".
+    name: ${{ matrix.stage }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [lint, test]
+    env:
+      # Fail if uv.lock is out of date instead of updating it.
+      UV_LOCKED: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.11"
+
+      - run: make install
+
+      - run: make ${{ matrix.stage }}

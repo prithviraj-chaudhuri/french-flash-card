@@ -13,7 +13,7 @@ Swipeable French ↔ English flash cards, built with FastAPI and React.
 
 Native and Docker runs both read `.env` in the repository root. [`.env.example`](.env.example) documents every setting. The `make` targets that need `.env` create it from the example if it is missing; if you run `docker compose` directly, run `cp .env.example .env` first. Variables already set in your shell take precedence over the file.
 
-Ports are not set in `.env`. The frontend uses 5173, the backend 8000 and the Docker Postgres 5432. To change one, edit `docker-compose.yml` for Docker, or `Makefile` and `frontend/vite.config.ts` for native runs. If you change the frontend port, update `CORS_ORIGINS` to match.
+Ports are not set in `.env`. Native runs use 5173 for the frontend and 8000 for the backend. Docker uses 8000 for the app and 5432 for Postgres. To change one, edit `docker-compose.yml` for Docker, or `Makefile` and `frontend/vite.config.ts` for native runs. If you change the native frontend port, update `CORS_ORIGINS` to match.
 
 ## Run locally
 
@@ -26,13 +26,34 @@ make dev
 
 Open http://localhost:5173. The API docs are at http://localhost:8000/docs.
 
+## Continuous integration
+
+[GitHub Actions](.github/workflows/ci.yml) runs `make lint` and `make test` on every pull request to `main`.
+
+To block merging until both pass, add a ruleset under **Settings → Rules → Rulesets** that targets `main`, requires a pull request, and requires the `lint` and `test` status checks.
+
+## Releases
+
+Publishing a GitHub release runs [the release workflow](.github/workflows/release.yml), which builds the image and pushes it to `ghcr.io/prithviraj-chaudhuri/french-flash-card:<release name>`. The release name must be a valid image tag, such as `v1.0.0` (no spaces). If the release has no name, its Git tag is used.
+
+```sh
+docker run -p 8000:8000 ghcr.io/prithviraj-chaudhuri/french-flash-card:v1.0.0
+```
+
 ## Run with Docker
 
 ```sh
 make up
 ```
 
-This starts Postgres, the backend (which runs the migrations) and the frontend. Compose connects to the database using `DOCKER_DATABASE_URL`, not `DATABASE_URL`.
+This starts Postgres and the app, then open http://localhost:8000. The frontend and backend are built into one image by the root [`Dockerfile`](Dockerfile): FastAPI serves both, after running the migrations. Compose connects to the database using `DOCKER_DATABASE_URL`, not `DATABASE_URL`.
+
+The image also runs on its own, with the mock data unless you pass `DATABASE_URL`:
+
+```sh
+docker build -t french-flash-card .
+docker run -p 8000:8000 french-flash-card
+```
 
 ## Data source
 
@@ -78,4 +99,4 @@ A full refresh leaves the table unchanged if Notion returns an error, no usable 
 | `make lint` | Ruff, Pyright, TypeScript and a production build |
 | `make generate-client` | Regenerate `frontend/src/client` after changing the API |
 
-`backend/app/core/security.py` and the `get_current_user` dependency provide JWT helpers (set `SECRET_KEY` to use them). There is no login and no route requires authentication.
+The API has no authentication: anyone who can reach it can read the cards.

@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and push the image
+        # Release fields are passed through env so they are never run as shell code.
+        env:
+          RELEASE_NAME: ${{ github.event.release.name || github.event.release.tag_name }}
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! "$RELEASE_NAME" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+            echo "::error::The release name '$RELEASE_NAME' is not a valid image tag. Use up to 128 letters, digits, '_', '.' or '-', not starting with '.' or '-'."
+            exit 1
+          fi
+          # Image names must be lowercase.
+          image="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]'):$RELEASE_NAME"
+
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          # The source label links the package to this repository.
+          docker build \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --tag "$image" .
+          docker push "$image"

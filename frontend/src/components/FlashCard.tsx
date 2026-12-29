@@ -41,7 +41,19 @@ function Face({
   );
 }
 
-export function FlashCard({ card, flipped }: { card: CardRead; flipped: boolean }) {
+export function FlashCard({
+  card,
+  flipped,
+  englishFirst,
+}: {
+  card: CardRead;
+  flipped: boolean;
+  englishFirst: boolean;
+}) {
+  const french = { label: "Français", text: card.french, lang: "fr" };
+  const english = { label: "English", text: card.english, lang: "en" };
+  const [front, back] = englishFirst ? [english, french] : [french, english];
+
   return (
     <span className="block size-full perspective-distant">
       <span
@@ -51,17 +63,13 @@ export function FlashCard({ card, flipped }: { card: CardRead; flipped: boolean 
         )}
       >
         <Face
-          label="Français"
-          text={card.french}
-          lang="fr"
+          {...front}
           hidden={flipped}
           className="border border-slate-200 bg-white text-slate-900"
         />
         <Face
-          label="English"
-          text={card.english}
+          {...back}
           notes={card.notes}
-          lang="en"
           hidden={!flipped}
           className="rotate-y-180 bg-indigo-600 text-white"
         />

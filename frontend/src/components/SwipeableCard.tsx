@@ -24,12 +24,14 @@ const variants: Variants = {
 export function SwipeableCard({
   card,
   flipped,
+  englishFirst,
   direction,
   onFlip,
   onSwipe,
 }: {
   card: CardRead;
   flipped: boolean;
+  englishFirst: boolean;
   direction: SwipeDirection;
   onFlip: () => void;
   onSwipe: (direction: SwipeDirection) => void;
@@ -71,7 +73,13 @@ export function SwipeableCard({
           if (event.detail === 0 || !dragged.current) onFlip();
         }}
       >
-        <FlashCard card={card} flipped={flipped} />
+        <FlashCard
+          // Remount on a direction change so no flip animation reveals the answer.
+          key={String(englishFirst)}
+          card={card}
+          flipped={flipped}
+          englishFirst={englishFirst}
+        />
         <span className="sr-only">Flip card</span>
       </button>
     </motion.div>

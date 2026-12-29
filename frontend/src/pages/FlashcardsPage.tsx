@@ -2,6 +2,7 @@ import { ArrowRight, RotateCw } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { useEffect, useState } from "react";
 
+import { LanguageToggle } from "../components/LanguageToggle";
 import { SwipeableCard, type SwipeDirection } from "../components/SwipeableCard";
 import { Button } from "../components/ui/button";
 import { useDeck } from "../hooks/useDeck";
@@ -11,7 +12,14 @@ export function FlashcardsPage() {
   const [flipped, setFlipped] = useState(false);
   const [direction, setDirection] = useState<SwipeDirection>(1);
 
+  const [englishFirst, setEnglishFirst] = useState(false);
+
   const flip = () => setFlipped((value) => !value);
+
+  function changeLanguage(value: boolean) {
+    setEnglishFirst(value);
+    setFlipped(false);
+  }
 
   function advance(swipeDirection: SwipeDirection) {
     setDirection(swipeDirection);
@@ -43,6 +51,9 @@ export function FlashcardsPage() {
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl [@media(max-height:500px)]:text-lg">
           French Flash Cards
         </h1>
+        <div className="mt-2 [@media(max-height:500px)]:mt-1">
+          <LanguageToggle englishFirst={englishFirst} onChange={changeLanguage} />
+        </div>
         <p className="mt-1 text-sm text-slate-500" aria-live="polite">
           {total > 0 ? `Card ${index + 1} of ${total} · Round ${round}` : "\u00a0"}
         </p>
@@ -67,6 +78,7 @@ export function FlashcardsPage() {
               key={`${round}-${card.id}`}
               card={card}
               flipped={flipped}
+              englishFirst={englishFirst}
               direction={direction}
               onFlip={flip}
               onSwipe={advance}

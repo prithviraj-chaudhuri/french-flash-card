@@ -1,5 +1,4 @@
 PNPM ?= npx --yes pnpm@10.34.10
-BACKEND_PORT ?= $(shell sed -n 's/^BACKEND_PORT=\([0-9]*\).*/\1/p' .env 2>/dev/null)
 
 .PHONY: install dev dev-backend dev-frontend test lint generate-client migrate up down
 
@@ -14,7 +13,7 @@ dev: .env
 	$(MAKE) -j2 dev-backend dev-frontend
 
 dev-backend: .env
-	cd backend && uv run uvicorn app.main:app --reload --port $(or $(BACKEND_PORT),8000)
+	cd backend && uv run uvicorn app.main:app --reload --port 8000
 
 dev-frontend: .env
 	cd frontend && $(PNPM) dev

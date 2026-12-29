@@ -1,6 +1,8 @@
 # french-flash-card
 
-Swipeable French → English flash cards, built with FastAPI and React.
+Swipeable French ↔ English flash cards, built with FastAPI and React.
+
+- Choose **French → English** or **English → French** to set which language is on the front.
 
 - Tap a card (or press **Flip**) to see the translation and any notes about it.
 - Swipe either way (or press **Next**) for the next card.
@@ -11,7 +13,7 @@ Swipeable French → English flash cards, built with FastAPI and React.
 
 Native and Docker runs both read `.env` in the repository root. [`.env.example`](.env.example) documents every setting. The `make` targets that need `.env` create it from the example if it is missing; if you run `docker compose` directly, run `cp .env.example .env` first. Variables already set in your shell take precedence over the file.
 
-If you change `FRONTEND_PORT`, update `CORS_ORIGINS` to match.
+Ports are not set in `.env`. The frontend uses 5173, the backend 8000 and the Docker Postgres 5432. To change one, edit `docker-compose.yml` for Docker, or `Makefile` and `frontend/vite.config.ts` for native runs. If you change the frontend port, update `CORS_ORIGINS` to match.
 
 ## Run locally
 
@@ -22,7 +24,7 @@ make install
 make dev
 ```
 
-Open http://localhost:5173. The API docs are at http://localhost:8000/docs. Both ports come from `.env`.
+Open http://localhost:5173. The API docs are at http://localhost:8000/docs.
 
 ## Run with Docker
 

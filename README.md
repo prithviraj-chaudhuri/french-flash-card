@@ -28,9 +28,9 @@ Open http://localhost:5173. The API docs are at http://localhost:8000/docs.
 
 ## Continuous integration
 
-[GitHub Actions](.github/workflows/ci.yml) runs `make lint` and `make test` on every pull request to `main`.
+[GitHub Actions](.github/workflows/ci.yml) runs `make lint`, `make test` and a Docker image build on every pull request to `main`.
 
-To block merging until both pass, add a ruleset under **Settings → Rules → Rulesets** that targets `main`, requires a pull request, and requires the `lint` and `test` status checks.
+To block merging until all pass, add a ruleset under **Settings → Rules → Rulesets** that targets `main`, requires a pull request, and requires the `lint`, `test` and `build` status checks.
 
 ## Releases
 

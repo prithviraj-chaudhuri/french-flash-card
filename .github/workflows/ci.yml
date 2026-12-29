@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   check:
-    # Branch protection refers to these names: "lint" and "test".
+    # Branch protection refers to these names: "lint", "test" and "build".
     name: ${{ matrix.stage }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -38,3 +38,13 @@ jobs:
       - run: make install
 
       - run: make ${{ matrix.stage }}
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # Only checks that the image builds; releases push it.
+      - run: docker build --tag french-flash-card:ci .

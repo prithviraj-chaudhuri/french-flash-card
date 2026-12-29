@@ -10,6 +10,7 @@ class CardRead(BaseModel):
     english: str
     french: str
     notes: str | None = None
+    difficulty: str | None = None
 
 
 class DeckRead(BaseModel):

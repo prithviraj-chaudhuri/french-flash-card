@@ -30,7 +30,7 @@ Open http://localhost:5173. The API docs are at http://localhost:8000/docs. Both
 make up
 ```
 
-This starts Postgres, Redis, the backend (which runs the migrations) and the frontend.
+This starts Postgres, the backend (which runs the migrations) and the frontend. Compose connects to the database using `DOCKER_DATABASE_URL`, not `DATABASE_URL`.
 
 ## Data source
 
@@ -42,7 +42,31 @@ To use your own Postgres, set this in `.env`:
 DATABASE_URL=postgresql+psycopg://user:password@localhost:5432/flashcards
 ```
 
-Then run `make migrate`, which creates the `cards` table (`id`, `english`, `french` and optional `notes`) and seeds it from the JSON file. Run it again after pulling new migrations. Later edits to the JSON are not copied into an already migrated database.
+Then run `make migrate`, which creates the `cards` table and seeds it from the JSON file. Run it again after pulling new migrations. Later edits to the JSON are not copied into an already migrated database.
+
+## Notion sync
+
+The backend can fill the `cards` table from a Notion database:
+
+1. Create a Notion integration and share the database with it.
+2. In `.env`, set `NOTION_API_KEY` and `NOTION_DATABASE_ID`. Native runs also need `DATABASE_URL`, followed by `make migrate`; `make up` provides both.
+3. Restart the backend.
+
+| Notion property | Type | Column |
+| --- | --- | --- |
+| `French` | title | `french` |
+| `English` | rich text | `english` |
+| `Notes` | rich text | `notes` |
+| `Difficulty` | select | `difficulty` |
+
+Pages without both French and English text are skipped.
+
+| When | What happens |
+| --- | --- |
+| On startup, then every 24 hours | Full refresh: the table is made to match Notion. Seeded mock cards and cards removed from Notion are deleted. |
+| Every 10 minutes | Cards created or edited since the last sync are added or updated. Nothing is deleted. |
+
+A full refresh leaves the table unchanged if Notion returns an error, no usable cards, or an incomplete result (queries are capped at 10,000 pages). Run a single backend process, or each one will schedule its own jobs.
 
 ## Development
 

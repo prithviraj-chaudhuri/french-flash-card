@@ -16,8 +16,10 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def settings_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    # An empty value overrides anything set in the shell or a local .env file.
-    monkeypatch.setenv("DATABASE_URL", "")
+    # Empty values override anything set in the shell or a local .env file,
+    # so tests never reach a real database or Notion.
+    for name in ("DATABASE_URL", "NOTION_API_KEY", "NOTION_DATABASE_ID"):
+        monkeypatch.setenv(name, "")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

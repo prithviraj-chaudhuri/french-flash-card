@@ -103,6 +103,17 @@
               }
             ],
             "title": "Notes"
+          },
+          "difficulty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulty"
           }
         },
         "type": "object",

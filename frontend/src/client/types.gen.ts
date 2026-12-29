@@ -24,6 +24,10 @@ export type CardRead = {
      * Notes
      */
     notes?: string | null;
+    /**
+     * Difficulty
+     */
+    difficulty?: string | null;
 };
 
 /**

@@ -22,9 +22,12 @@ def upgrade() -> None:
     cards = op.create_table(
         "cards",
         sa.Column("id", sa.Integer(), primary_key=True),
-        sa.Column("english", sa.String(255), nullable=False),
-        sa.Column("french", sa.String(255), nullable=False, unique=True),
+        sa.Column("english", sa.Text(), nullable=False),
+        sa.Column("french", sa.Text(), nullable=False),
         sa.Column("notes", sa.Text(), nullable=True),
+        sa.Column("difficulty", sa.String(100), nullable=True),
+        sa.Column("notion_page_id", sa.String(36), nullable=True, unique=True),
+        sa.Column("last_edited_time", sa.DateTime(timezone=True), nullable=True),
     )
     seed = json.loads(SEED_PATH.read_text(encoding="utf-8"))
     # Ids are left to the database so the Postgres sequence stays in step.

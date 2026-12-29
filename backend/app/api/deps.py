@@ -1,26 +1,14 @@
 from collections.abc import Iterator
-from functools import lru_cache
 from typing import Annotated
 
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import Engine, create_engine, make_url
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.database import get_engine
 from app.core.security import decode_access_token
-
-
-@lru_cache
-def get_engine(database_url: str) -> Engine:
-    is_postgres = make_url(database_url).get_backend_name() == "postgresql"
-    return create_engine(
-        database_url,
-        pool_pre_ping=True,
-        # Fail fast so the mock data fallback stays responsive.
-        connect_args={"connect_timeout": 3} if is_postgres else {},
-    )
 
 
 def get_session() -> Iterator[Session | None]:
